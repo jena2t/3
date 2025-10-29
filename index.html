@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DaLLO - Project Management</title>
+    <style>
+        :root {
+            --primary-color: #f5f7fa;
+            --secondary-color: #e6e9ed;
+            --accent-color: #4a5568;
+            --text-color: #2d3748;
+            --hover-color: #f0f4f8;
+            --border-color: #cbd5e0;
+            --success-color: #4ade80;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--accent-color);
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            background-color: var(--hover-color);
+            color: var(--text-color);
+        }
+
+        .search-container {
+            display: flex;
+            align-items: center;
+            background-color: var(--secondary-color);
+            border-radius: 20px;
+            padding: 5px 15px;
+            width: 200px;
+        }
+
+        .search-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 14px;
+            padding: 5px;
+        }
+
+        .user-icon {
+            width: 30px;
+            height: 30px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .widget {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .widget:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .clock-widget {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .clock {
+            width: 100px;
+            height: 100px;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .clock::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 2px;
+            height: 40px;
+            background-color: var(--accent-color);
+            transform: translate(-50%, -50%) rotate(30deg);
+            z-index: 2;
+        }
+
+        .clock::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 2px;
+            height: 60px;
+            background-color: var(--accent-color);
+            transform: translate(-50%, -50%) rotate(60deg);
+            z-index: 2;
+        }
+
+        .date {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .stats-widget {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-radius: 8px;
+            background-color: var(--secondary-color);
+            transition: background-color 0.3s ease;
+        }
+
+        .stat-item:hover {
+            background-color: var(--hover-color);
+        }
+
+        .stat-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .green-dot {
+            background-color: var(--success-color);
+        }
+
+        .orange-dot {
+            background-color: var(--warning-color);
+        }
+
+        .red-dot {
+            background-color: var(--danger-color);
+        }
+
+        .stat-value {
+            display: flex;
+            gap: 10px;
+            font-weight: 500;
+        }
+
+        .focus-widget {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .focus-image {
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(45deg, #fbbf24, #f59e0b);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .focus-image::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgdmlld0JveD0iMCAwIDIwIDIwIj4KICA8Y2lyY2xlIGN4PSIxMCIgY3k9IjEwIiByPSI4IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiIC8+Cjwvc3ZnPg==') repeat;
+            opacity: 0.3;
+        }
+
+        .focus-text {
+            text-align: center;
+        }
+
+        .focus-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .focus-link {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.3s ease;
+        }
+
+        .focus-link:hover {
+            color: var(--text-color);
+        }
+
+        .main-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .hero-section {
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .hero-content {
+            flex: 1;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--accent-color);
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--text-color);
+        }
+
+        .hero-author {
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        .hero-image {
+            width: 300px;
+            height: 300px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .hero-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .carousel-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .carousel-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .carousel-btn:hover {
+            background-color: var(--hover-color);
+        }
+
+        .carousel-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--accent-color);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero-section {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .hero-image {
+                width: 250px;
+                height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 10px;
+            }
+            
+            .search-container {
+                width: 100%;
+                max-width: 200px;
+            }
+            
+            .widget {
+                padding: 15px;
+            }
+            
+            .hero-section {
+                padding: 20px 15px;
+            }
+            
+            .hero-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="nav-links">
+                <a href="#" class="nav-link">Features</a>
+                <a href="#" class="nav-link">Product guide</a>
+                <a href="#" class="nav-link">Pricing</a>
+            </div>
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search...">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M11.742 10.344a6.5 6.5 0 10-1.397 1.398h-.001c1.18.22 2.33.78 3.35 1.53 1.02.75 1.89 1.67 2.56 2.73l-2.56-2.73zM5.5 5.5A3.5 3.5 0 118.5 9a3.5 3.5 0 01-3-3.5z"/>
+                </svg>
+            </div>
+            <div class="user-icon">U</div>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="widget clock-widget">
+                    <div class="clock"></div>
+                    <div class="date">06/11</div>
+                </div>
+
+                <div class="widget stats-widget">
+                    <div class="stat-item">
+                        <div class="stat-label">
+                            <div class="stat-dot green-dot"></div>
+                            <span>Stories</span>
+                        </div>
+                        <div class="stat-value">
+                            <span>4</span>
+                            <span>0</span>
+                            <span>0</span>
+                            <span>19</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">
+                            <div class="stat-dot orange-dot"></div>
+                            <span>Project007</span>
+                        </div>
+                        <div class="stat-value">
+                            <span>8</span>
+                            <span>3</span>
+                            <span>0</span>
+                            <span>10</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">
+                            <div class="stat-dot red-dot"></div>
+                            <span>Team metrics</span>
+                        </div>
+                        <div class="stat-value">
+                            <span>0</span>
+                            <span>0</span>
+                            <span>0</span>
+                            <span>0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="widget focus-widget">
+                    <div class="focus-image">
+                        <!-- Placeholder for colorful stones image -->
+                    </div>
+                    <div class="focus-text">
+                        <div class="focus-title">Focus on tasks that matter</div>
+                        <a href="#" class="focus-link">Learn more →</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-section">
+                <div class="hero-section">
+                    <div class="hero-content">
+                        <h1 class="hero-title">DaLLO</h1>
+                        <p class="hero-subtitle">Your Balanced Approach to Project Management</p>
+                        <p class="hero-author">Josh Bailey*</p>
+                    </div>
+                    <div class="hero-image">
+                        <img src="https://placehold.co/300x300/f5f5f5/333333?text=Stones+Stack" alt="Stacked stones">
+                    </div>
+                </div>
+
+                <div class="carousel-controls">
+                    <div class="carousel-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M15 19l-7-7 7-7"/>
+                        </svg>
+                    </div>
+                    <div class="carousel-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add interactivity to buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click handlers to navigation links
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('Navigating to:', this.textContent);
+                    // In a real app, you would navigate to the appropriate page
+                    this.style.backgroundColor = '#e2e8f0';
+                    setTimeout(() => {
+                        this.style.backgroundColor = '';
+                    }, 300);
+                });
+            });
+
+            // Add click handler to user icon
+            const userIcon = document.querySelector('.user-icon');
+            userIcon.addEventListener('click', function() {
+                alert('User profile clicked!');
+            });
+
+            // Add click handler to "Learn more" link
+            const learnMoreLink = document.querySelector('.focus-link');
+            learnMoreLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                alert('Learn more about focusing on tasks that matter!');
+            });
+
+            // Add click handlers to carousel buttons
+            const carouselBtns = document.querySelectorAll('.carousel-btn');
+            carouselBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    console.log('Carousel button clicked');
+                    // In a real app, you would navigate to next/previous slide
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1)';
+                    }, 200);
+                });
+            });
+
+            // Add hover effect to stat items
+            const statItems = document.querySelectorAll('.stat-item');
+            statItems.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    this.style.backgroundColor = '#f0f4f8';
+                });
+                
+                item.addEventListener('mouseleave', function() {
+                    this.style.backgroundColor = '#e6e9ed';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+
